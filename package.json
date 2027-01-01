@@ -1,0 +1,13 @@
+{
+  "name": "ideavo-expo-hono-template",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["apps/*", "packages/*"],
+  "scripts": {
+    "dev": "PORT=3001 bun run --filter './apps/*' dev",
+    "dev:mobile": "cd apps/mobile && bun run dev",
+    "dev:server": "cd apps/server && bun run dev",
+    "build:web": "cd apps/mobile && bun run build:web",
+    "typecheck": "bun run --filter '*' typecheck"
+  }
+}
