@@ -4,11 +4,9 @@ import { PortalHost } from '@rn-primitives/portal';
 import { Stack } from 'expo-router';
 import { ThemeProvider } from 'expo-router/react-navigation';
 import { StatusBar } from 'expo-status-bar';
-import { useFrameworkReady } from '@/hooks/useFrameworkReady';
 import { useNavigationTheme } from '@/hooks/useNavigationTheme';
 
 export default function RootLayout() {
-  useFrameworkReady();
   const theme = useNavigationTheme();
 
   return (
