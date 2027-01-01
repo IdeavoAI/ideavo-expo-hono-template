@@ -6,7 +6,7 @@ const app = new Hono();
 
 // Open to every origin while there is no login. Restrict it when auth is added.
 app.use('*', cors());
-app.route('/health', health);
+app.route('/api/health', health);
 
 export default {
   port: Number(process.env.PORT ?? 3001),

@@ -11,9 +11,9 @@ BACKEND:
 - Only use apps/server when the app needs shared data, accounts or secrets. Keep offline apps in apps/mobile
 - Add one file per feature in apps/server/src/routes and register it in apps/server/src/index.ts
 - Define request and response shapes as Zod schemas in packages/shared, and validate every request body with them
-- Call the API only through apps/mobile/lib/api.ts, never with fetch inside a component
+- Call the API only through apps/mobile/src/lib/api.ts, never with fetch inside a component
 - NEVER put secrets, database URLs or database clients in apps/mobile. Everything there, including EXPO_PUBLIC_ variables, ships to users
-- NEVER hardcode localhost in the app. Use EXPO_PUBLIC_API_URL
+- Put every API route under `/api`. In development, apps/mobile/metro.config.js forwards `/api` to the API, so NEVER hardcode localhost in the app
 - NEVER use browser-only APIs (localStorage, document, window) in apps/mobile. Use @react-native-async-storage/async-storage for storage
 
 DATABASE:
@@ -27,7 +27,6 @@ DATABASE:
 DEV SERVERS:
 
 - The app runs on port 4000 and the API on port 3001. Both are already running: do NOT start or restart them unless the user asks
-- EXPO_PUBLIC_API_URL is set automatically when the app starts. Do not change it
 
 GENERAL GUIDELINES:
 
@@ -37,7 +36,10 @@ File Structure:
 - Use proper TypeScript typing throughout the project
 
 For styling:
-- Use React Native's built-in styling
+- Style with Tailwind classes through `className` (Uniwind, Tailwind 4). Use StyleSheet only for what classes can't do
+- Use the theme colors (`bg-background`, `text-foreground`, `bg-primary`, `text-muted-foreground`, `border-border`), NEVER hardcoded ones, so light and dark mode both work
+- Give each app its own look by changing the colors in apps/mobile/src/global.css, in both the light and dark blocks
+- Join conditional classes with `cn` from `@/lib/utils`
 
 For state management:
 - Use React's built-in useState and useContext for simple state
@@ -48,7 +50,9 @@ For data fetching:
 - For GraphQL, use Apollo Client or urql
 
 Always provide feature/content rich screens:
-- Always include a index.tsx tab as the main tab screen
+- src/app/index.tsx is the first screen. Replace the starter content with the app
+- When the app has 2 or more main screens, add bottom tabs: create src/app/(tabs)/_layout.tsx, move src/app/index.tsx to src/app/(tabs)/index.tsx and replace `index` with `(tabs)` in src/app/_layout.tsx
+- Give every tab a `Tabs.Screen` with a title and icon in src/app/(tabs)/_layout.tsx. Unlisted tabs don't open
 - DO NOT create blank screens, each screen should be feature/content rich
 - Include all UI states (loading, empty, error, success)
 - Include all possible interactions (e.g., buttons, links, etc.)
@@ -80,18 +84,16 @@ For accessing device features:
 
 UI COMPONENTS:
 
-Prefer built-in React Native components for core UI elements:
-- View, Text, TextInput, ScrollView, FlatList, etc.
-- Image for displaying images
-- TouchableOpacity or Pressable for press interactions
+ALWAYS use the components in apps/mobile/src/components/ui (React Native Reusables, the shadcn/ui of React Native) before writing your own:
+- Accordion, Alert, AlertDialog, Avatar, Badge, Button, Card, Checkbox, Dialog, DropdownMenu, Icon, Input, Label, Popover, Progress, RadioGroup, Select, Separator, Skeleton, Switch, Tabs, Text, Textarea
+- Use `Text` from `@/components/ui/text`, not from react-native. Text inside a Button or Badge MUST be wrapped in it
+- Edit these files when the design needs it
+- Don't add another UI library (React Native Paper, NativeBase, React Native Elements) unless the user asks for it. If they do, check that it works with this Expo version, Expo Go and Uniwind, and match its colors to apps/mobile/src/global.css
 
-For advanced components, use libraries compatible with Expo:
-- React Native Paper
-- Native Base
-- React Native Elements
+Use React Native's own View, ScrollView, FlatList, Image and Pressable for everything else.
 
 Icons:
-- Use `lucide-react-native` for various icon sets
+- Use `lucide-react-native` icons through `Icon`: `<Icon as={Plus} className="size-5" />`
 
 PERFORMANCE CONSIDERATIONS:
 
@@ -121,15 +123,16 @@ EXAMPLE STRUCTURE:
 ```
 apps/
 ├── mobile/
-│   ├── app/                # App screens
-│   │   ├── (tabs)/
-│   │   │   ├── index.tsx   # Root tab IMPORTANT
-│   │   │   └── _layout.tsx # Root tab layout
-│   │   └── _layout.tsx     # Root layout
+│   ├── src/
+│   │   ├── app/            # App screens
+│   │   │   ├── index.tsx   # First screen IMPORTANT
+│   │   │   └── _layout.tsx # Root layout
+│   │   ├── components/     # Shared components
+│   │   │   └── ui/         # Ready-made UI components
+│   │   ├── hooks/
+│   │   ├── lib/api.ts      # All API calls
+│   │   └── global.css      # Theme colors
 │   ├── assets/             # Static assets
-│   ├── components/         # Shared components
-│   ├── hooks/
-│   ├── lib/api.ts          # All API calls
 │   └── app.json            # Expo config
 └── server/
     └── src/

@@ -30,20 +30,13 @@ bun run dev:mobile   # shows the QR code
 
 `bun run dev` starts both in one terminal, without the QR code.
 
-- API check: http://localhost:3001/health
+- API check: http://localhost:4000/api/health
 - Web preview: http://localhost:4000
 
 ## Test on a phone
 
-A phone can't reach `localhost`, so give the API a public URL:
-
-```bash
-cloudflared tunnel --url http://localhost:3001
-```
-
-Put the URL it prints in `apps/mobile/.env` as `EXPO_PUBLIC_API_URL`, restart
-`bun run dev:mobile`, then scan the QR code with Expo Go. The home screen should
-say "Server connected".
+Scan the QR code with Expo Go. `apps/mobile/metro.config.js` forwards `/api` to the API, so the phone
+needs no extra setup.
 
 ## Not included yet
 
